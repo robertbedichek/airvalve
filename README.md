@@ -79,8 +79,10 @@ The valve's − wire and the LED common both go to 12 V ground.
   LED, 12 V** (with a built-in resistor).
 - **Plate:** single-gang, with one 7/8" (22.2 mm) hole in the center (knockout punch or step bit).
 - **Engraving "COMPRESSOR AIR VALVE":**
-  - Front Panel Express: you draw it in their Front Panel Designer, and they machine the aluminum plate, the hole
-    and the screw holes on 3.81" centers, and engrave and paint-fill the text.
+  - Front Panel Express (chosen): 69.9 x 114.3 mm aluminum, 2-2.5 mm; button hole 22.3 mm at center; two 3.7 mm
+    holes countersunk for 6-32 flat-head screws at 0, +/-41.65 mm (box screws are 3-9/32" = 83.3 mm apart);
+    engraved "COMPRESSOR" / "AIR VALVE" (5 mm caps, at +27 and +20 mm) and "PUSH ON / PUSH OFF" / "AUTO-OFF 1 HR"
+    (3 mm, at -20 and -26 mm). Check the button's datasheet for its panel hole and thickness range first.
   - A trophy shop on a stainless blank.
   - A 3D print with a filament change at the lettering layer.
 
