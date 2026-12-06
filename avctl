@@ -1,0 +1,171 @@
+#!/usr/bin/env python3
+"""avctl: build, load and talk to the garage air-valve timer (Waveshare ESP32-S3-Relay-1CH).
+
+  avctl build              compile airvalve_esp32 (writes secrets.h and version.h first)
+  avctl flash [PORT]       first load over USB-C
+  avctl update             build, then push it over the LAN
+  avctl status             the controller's state (JSON)
+  avctl log [BYTES]        recent output
+  avctl cmd WORDS...       a console command, e.g. "avctl cmd on 30", "avctl cmd set autooff 90"
+  avctl wifi               set the Wi-Fi networks compiled into the firmware (the house's, plus an optional second)
+
+The controller is http://airvalve (set AVCTL_HOST to override).  Its secrets live in ~/.config/airvalve/, made on
+first use and compiled into the firmware; never print them:
+  wifi          up to two network names and passwords (asked for, never echoed)
+  lan_token     commands and LAN updates
+"""
+
+import getpass
+import glob
+import json
+import os
+import secrets
+import subprocess
+import sys
+import time
+import urllib.request
+import uuid
+
+HERE = os.path.dirname(os.path.realpath(__file__))
+SKETCH = os.path.join(HERE, "airvalve_esp32")
+BUILD = os.path.join(HERE, "build")
+BIN = os.path.join(BUILD, "airvalve_esp32.ino.bin")
+# Same board and partition layout as recirc (16 MB flash, two 3 MB OTA slots, 8 MB octal PSRAM).
+FQBN = "esp32:esp32:esp32s3:FlashSize=16M,PartitionScheme=app3M_fat9M_16MB,PSRAM=opi,CDCOnBoot=cdc"
+HOST = os.environ.get("AVCTL_HOST", "airvalve")
+CONF = os.path.expanduser("~/.config/airvalve")
+
+
+def private_write(path, text):
+    os.makedirs(os.path.dirname(path), mode=0o700, exist_ok=True)
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w") as f:
+        f.write(text)
+
+
+def token(name):
+    path = os.path.join(CONF, name)
+    if not os.path.exists(path):
+        private_write(path, secrets.token_hex(24) + "\n")
+    with open(path) as f:
+        return f.read().strip()
+
+
+def wifi(ask=False):
+    """[(ssid, password), ...]: the house's network first, then an optional second one (e.g. for bench testing
+    at home).  The board joins whichever it can see."""
+    path = os.path.join(CONF, "wifi")
+    if ask or not os.path.exists(path):
+        nets = []
+        ssid = input("Garage Wi-Fi network name: ").strip()
+        nets.append({"ssid": ssid, "password": getpass.getpass(f"Password for {ssid} (not shown): ")})
+        ssid = input("Second network name, e.g. for testing at home (Enter for none): ").strip()
+        if ssid:
+            nets.append({"ssid": ssid, "password": getpass.getpass(f"Password for {ssid} (not shown): ")})
+        private_write(path, json.dumps({"networks": nets}) + "\n")
+    with open(path) as f:
+        w = json.load(f)
+    nets = w.get("networks") or [{"ssid": w["ssid"], "password": w["password"]}]
+    return [(n["ssid"], n["password"]) for n in nets[:2]]
+
+
+def c_string(s):
+    return '"' + s.replace("\\", "\\\\").replace('"', '\\"') + '"'
+
+
+def write_if_changed(path, text, private=False):
+    old = open(path).read() if os.path.exists(path) else None
+    if old != text:
+        if private:
+            private_write(path, text)
+        else:
+            with open(path, "w") as f:
+                f.write(text)
+
+
+def write_headers():
+    nets = wifi()
+    wifi_defs = "".join(f"#define AV_WIFI{'' if i == 0 else i + 1}_SSID {c_string(ssid)}\n"
+                        f"#define AV_WIFI{'' if i == 0 else i + 1}_PASS {c_string(pw)}\n"
+                        for i, (ssid, pw) in enumerate(nets))
+    write_if_changed(os.path.join(SKETCH, "secrets.h"),
+                     "// Written by avctl from ~/.config/airvalve; not in git\n" + wifi_defs +
+                     f'#define AV_LAN_TOKEN "{token("lan_token")}"\n', private=True)
+    rev = subprocess.run(["git", "-C", HERE, "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip()
+    dirty = subprocess.run(["git", "-C", HERE, "status", "--porcelain", "--", "airvalve_esp32"],
+                           capture_output=True, text=True).stdout.strip()
+    build_id = time.strftime("%Y%m%d-%H%M%S") + "-" + (rev or "nogit") + ("+" if dirty else "")
+    write_if_changed(os.path.join(SKETCH, "version.h"),
+                     f'// Written by avctl on every build; not in git\n#define AV_BUILD_ID "{build_id}"\n')
+    return build_id
+
+
+def build():
+    build_id = write_headers()
+    r = subprocess.run(["arduino-cli", "compile", "--fqbn", FQBN, "--output-dir", BUILD,
+                        "--warnings", "default", SKETCH])
+    if r.returncode != 0:
+        sys.exit(r.returncode)
+    return build_id
+
+
+def request(path, data=None, timeout=10, headers=None):
+    req = urllib.request.Request(f"http://{HOST}{path}", data=data, headers=headers or {})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return r.read().decode()
+
+
+def cmd(text):
+    # text/plain: with urllib's default form encoding the board's WebServer parses the body as form fields
+    # and server.arg("plain") comes back empty.
+    return request("/cmd", text.encode(), headers={"X-Token": token("lan_token"), "Content-Type": "text/plain"})
+
+
+def push_update():
+    build()
+    boundary = uuid.uuid4().hex
+    body = (f"--{boundary}\r\nContent-Disposition: form-data; name=\"firmware\"; filename=\"airvalve.bin\"\r\n"
+            "Content-Type: application/octet-stream\r\n\r\n").encode() + open(BIN, "rb").read() + \
+        f"\r\n--{boundary}--\r\n".encode()
+    print(request("/update", body, timeout=120, headers={"X-Token": token("lan_token"),
+                                                          "Content-Type": f"multipart/form-data; boundary={boundary}"}))
+
+
+def flash(port=None):
+    build()
+    if port is None:
+        ports = sorted(glob.glob("/dev/cu.usbmodem*"))
+        if len(ports) != 1:
+            sys.exit(f"give the port; found {ports or 'none'}")
+        port = ports[0]
+    r = subprocess.run(["arduino-cli", "upload", "--fqbn", FQBN, "--input-dir", BUILD, "-p", port, SKETCH])
+    sys.exit(r.returncode)
+
+
+def main():
+    args = sys.argv[1:]
+    if not args or args[0] in ("-h", "--help", "help"):
+        print(__doc__)
+        return
+    c = args[0]
+    if c == "build":
+        print(build())
+    elif c == "flash":
+        flash(args[1] if len(args) > 1 else None)
+    elif c == "update":
+        push_update()
+    elif c == "status":
+        print(request("/status"), end="")
+    elif c == "log":
+        print(request("/log" + (f"?bytes={int(args[1])}" if len(args) > 1 else "")), end="")
+    elif c == "cmd":
+        print(cmd(" ".join(args[1:])), end="")
+    elif c == "wifi":
+        wifi(ask=True)
+        print("saved; it takes effect at the next build")
+    else:
+        sys.exit(__doc__)
+
+
+if __name__ == "__main__":
+    main()
