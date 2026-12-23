@@ -9,7 +9,7 @@
   avctl cmd WORDS...       a console command, e.g. "avctl cmd on 30", "avctl cmd set autooff 90"
   avctl wifi               set the Wi-Fi networks compiled into the firmware (the house's, plus an optional second)
 
-The controller is http://airvalve (set AVCTL_HOST to override).  Its secrets live in ~/.config/airvalve/, made on
+The controller is http://airvalve.local (set AVCTL_HOST to override).  Its secrets live in ~/.config/airvalve/, made on
 first use and compiled into the firmware; never print them:
   wifi          up to two network names and passwords (asked for, never echoed)
   lan_token     commands and LAN updates
@@ -32,7 +32,7 @@ BUILD = os.path.join(HERE, "build")
 BIN = os.path.join(BUILD, "airvalve_esp32.ino.bin")
 # Same board and partition layout as recirc (16 MB flash, two 3 MB OTA slots, 8 MB octal PSRAM).
 FQBN = "esp32:esp32:esp32s3:FlashSize=16M,PartitionScheme=app3M_fat9M_16MB,PSRAM=opi,CDCOnBoot=cdc"
-HOST = os.environ.get("AVCTL_HOST", "airvalve")
+HOST = os.environ.get("AVCTL_HOST", "airvalve.local")
 CONF = os.path.expanduser("~/.config/airvalve")
 
 

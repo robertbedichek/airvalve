@@ -95,8 +95,8 @@ The valve's − wire and the LED common both go to 12 V ground.
 
   | Endpoint | Does |
   |---|---|
-  | `http://airvalve/status` | JSON state |
-  | `http://airvalve/log` | recent events |
+  | `http://airvalve.local/status` | JSON state |
+  | `http://airvalve.local/log` | recent events |
   | `POST /cmd` | a console command (needs X-Token) |
   | `POST /update` | load firmware over the LAN (needs X-Token) |
 
