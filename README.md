@@ -1,16 +1,19 @@
 # airvalve
 
 Timer for the garage compressed-air valve. One press of a lighted button opens the valve; the next press closes it.
-If nobody closes it, it closes by itself after an hour. It always starts closed after a reboot or a power failure.
+If nobody closes it, it closes by itself after `autooff` minutes (default 60; this unit is set to 120). Each opening
+restarts the timer. It always starts closed after a reboot or a power failure.
 
 - **Valve:** U.S. Solid 2-wire auto-return motorized ball valve, 12 VDC. It's open while powered and closes when power
   is removed. It gates air from the CAT-20040DCAD compressor into the garage distribution line.
 - **Controller:** Waveshare [ESP32-S3-Relay-1CH](https://www.waveshare.com/wiki/ESP32-S3-Relay-1CH), the same board
   as [recirc](https://github.com/robertbedichek/recirc), mounted near the valve.
-- **Button:** a 22 mm momentary stainless button with a **bi-color (red/green), common-cathode, 12 V LED ring**, on a
-  single-gang plate about 60 ft away, connected by Cat5.
+- **Button:** a 22 mm momentary stainless button with a **bi-color (red/green), common-anode LED ring** (Adafruit
+  3423), in a 3D-printed box with an aluminum front plate about 60 ft away, connected by Cat5. One button for now; a
+  second can be wired in parallel later.
+- **Distances:** button box to controller about 60 ft of Cat5; controller to valve about 6 ft of 2-wire 18-20 AWG.
 
-The relay sets the light color, so it is right even if the firmware hangs:
+The relay contact sets the light color (no GPIO involved), so it is right even if the firmware hangs:
 
 | Light | Means |
 |---|---|
@@ -20,76 +23,96 @@ The relay sets the light color, so it is right even if the firmware hangs:
 
 ## Power
 
-The board needs **5 V only** at its screw terminals. Power comes from a 12 VDC wall wart, through an
-AMS1117-5.0 module, with a diode string ahead of it to take part of the heat.
+The board needs **5 V only** at its screw terminals.
 
-| Step | Part |
+**Bench build (as tested 2026-12):** 12 VDC supply, then 4 × 1N4007 in series (anode toward 12 V; about 3 V drop and
+reverse-polarity protection), then an AMS1117-5.0 module into the Waveshare 5 V / GND terminals. Without the diodes
+the LDO ran warm. Fuse, TVS diodes and bulk caps are left out on the bench.
+
+**Final build (planned), all on DIN rail in the controller box:**
+
+| Part | Does |
 |---|---|
-| 1 | 12 V wall wart, then a 1 A fuse |
-| 2 | SMBJ15A TVS across the 12 V line (clamps spikes) |
-| 3 | 4 × 1N4001 in series, anode toward 12 V (drops about 3 V and protects against reverse polarity), then 100 µF |
-| 4 | AMS1117-5.0 module, heatsink glued to the back of the board under the tab |
-| 5 | 500 mA-hold polyfuse, then an SMBJ5.0A TVS across the 5 V rail |
-| 6 | Waveshare 5 V / GND screw terminals |
+| Mean Well HDR-30-12 (HDR-15-12 if the valve draws ≤ 0.5 A) | 120 VAC to 12 VDC for the valve, the lights and the 5 V converter |
+| Fuse, about 1 A, on the 12 V output | |
+| Mean Well DDR-15G-5 (or HDR-15-5 straight from AC) | 12 V to 5 V for the Waveshare |
+| Waveshare ESP32-S3-Relay-1CH | DIN-mount controller and relay |
 
-The same 12 V (after the fuse, before the diodes) feeds the relay's COM for the valve and lights.
+Buy the Mean Well parts from Digi-Key or Mouser; Amazon listings can't be verified as genuine.
 
-- **Why an LDO:** the buck converter in poolpumpcontrol drifted to 6–9 V output, which made that controller
+- **Why not a cheap buck module:** the one in poolpumpcontrol drifted to 6-9 V output, which made that controller
   unreliable.
-- **Heat:** the board averages about 0.1–0.15 A. With the diodes, the LDO sees about 9 V and dissipates about
-  0.6 W instead of about 1 W.
-- **Check after an hour** with Wi-Fi up and the valve open: the tab should be under about 60–70 °C.
-- **If the LDO fails shorted:** the 5 V TVS conducts and the polyfuse trips, so the board loses power instead of
-  getting 9 V.
-- **Wall wart size:** it must cover the valve while it moves plus about 0.2 A for the board and lights. Check the
-  valve's rated current against the wall wart's label.
+- **Wall-supply size:** it must cover the valve while it moves plus about 0.2 A for the board and lights. Check the
+  valve's rated current.
 
 ## Wiring
 
-**Relay (onboard, SPDT):**
+The relay is **1 Form A (NO only)**; there is no NC terminal. It switches the **low side**: COM is ground, and NO goes to
+ground when the relay is on.
 
-| Terminal | Goes to |
+**Relay and lights (in the controller box):**
+
+| Point | Goes to |
 |---|---|
-| COM | +12 V (after the fuse) |
-| NO | valve + wire, and button green LED (via Cat5) |
-| NC | button red LED (via Cat5) |
+| COM | 12 V ground |
+| NO | valve − wire; green LED cathode (via Cat5); 4.7 kΩ pull-up to +12 V; 47 kΩ to the 2N3904 base |
+| Valve + wire | +12 V |
+| 2N3904 | emitter to ground, collector to the red LED cathode (via Cat5) |
 
-The valve's − wire and the LED common both go to 12 V ground.
+- **Relay on (valve open):** NO is at ground, so the green LED lights and the transistor is off, so red is dark.
+- **Relay off (valve closed):** the pull-up holds NO near 12 V, so green is dark and the transistor turns red on.
+- **Why 4.7 k / 47 k:** with 10 k / 10 k the base current dragged NO down to 8.8 V and green glowed dimly. With
+  4.7 k / 47 k NO sits at about 11 V and green is fully off (checked on the bench).
+- With the valve connected it also pulls NO up toward 12 V when the relay is off. Not yet tested with the valve, which is
+  installed on the compressor.
 
-**Button input:**
-- IO2 on the 4-pin header (orange lead), with the button's other contact to GND.
-- At the board, add a **4.7 kΩ pull-up from IO2 to 3V3** and **100 nF from IO2 to GND**. The internal pull-up alone
-  is too weak for a 60 ft run.
-- The firmware accepts a press held at least 0.15 s.
+**Button input (in the controller box, at the board):**
+- IO2 on the 4-pin header. Header leads: black GND, red 3V3, **orange IO2**, yellow IO1 (unused).
+- **4.7 kΩ from IO2 to 3V3** and **100 nF from IO2 to GND**; the internal pull-up alone is too weak for 60 ft.
+- **1 kΩ in series** between the Cat5 blue wire and IO2, to limit current from spikes picked up on the long run.
+- The button's other contact goes to GND. The firmware accepts a press held at least 0.15 s.
+- A press while the valve is open closes it.
+
+**+12 V to the button box:** through a **PTC (about 100 mA hold)** in the controller box, so a short in the cable or box
+can't take down the controller.
+
+**In the button box:** only the button and **one 1 kΩ resistor in each LED cathode lead** (about 9 mA per color at 12 V).
+The LED's common anode goes to +12 V.
 
 **Cat5 (T568B colors):**
 
 | Pair | Wire | Use |
 |---|---|---|
-| Blue | blue | IO2 (button) |
-| Blue | white/blue | GND (button) |
-| Orange | orange | green LED (from NO) |
-| Orange | white/orange | red LED (from NC) |
-| Green | green + white/green | LED common (12 V ground) |
+| Blue | blue | IO2 (button contact) |
+| Blue | white/blue | GND (button contact) |
+| Orange | orange + white/orange | +12 V (LED common anode), via the PTC |
+| Green | green | green LED cathode (from NO) |
+| Green | white/green | red LED cathode (from the 2N3904 collector) |
 | Brown | | spare |
 
-## Button and plate
+**Valve:** 2 wires, 18-20 AWG, about 6 ft: + to +12 V, − to the relay's NO.
 
-- **Button:** 22 mm, momentary (not latching), stainless anti-vandal style, **bi-color red/green common-cathode
-  LED, 12 V** (with a built-in resistor).
-- **Plate:** single-gang, with one 7/8" (22.2 mm) hole in the center (knockout punch or step bit).
-- **Engraving "COMPRESSOR AIR VALVE":**
-  - Front Panel Express (chosen): 69.9 x 114.3 mm aluminum, 2-2.5 mm; button hole 22.3 mm at center; two 3.7 mm
-    holes countersunk for 6-32 flat-head screws at 0, +/-41.65 mm (box screws are 3-9/32" = 83.3 mm apart);
-    engraved "COMPRESSOR" / "AIR VALVE" (5 mm caps, at +27 and +20 mm) and "PUSH ON / PUSH OFF" / "AUTO-OFF 1 HR"
-    (3 mm, at -20 and -26 mm). Check the button's datasheet for its panel hole and thickness range first.
-  - A trophy shop on a stainless blank.
-  - A 3D print with a filament change at the lettering layer.
+## Enclosures and plate
+
+- **Button:** 22 mm, momentary (not latching), stainless anti-vandal style, bi-color red/green common-anode LED
+  (Adafruit 3423).
+- **Button box:** 3D printed in PLA, 85 × 85 × 45 mm deep, 6 mm corner radius. The plate sits in a lip; four corner
+  bosses take M3 heat-set inserts; two M4 holes in the back for the wall; the Cat5 enters through a side sleeve with a
+  zip-tie anchor. Model: `~/Documents/air valve box/air_valve_box.scad` (three planned, one per garage location).
+- **Front plate:** Front Panel Express, 80.5 × 80.5 × 2.5 mm, natural anodized aluminum, 3.75 mm corner radius,
+  22 mm button hole at the center, four Ø3.4 mm plain holes (no countersink) for M3 pan-head screws, 6.25 mm in from
+  each edge (68 mm square). Engraved "Compressed Air" above and "Valve Control" below the button, each centered.
+  FPD file: `~/Documents/air_valve_box_panel_v1.fpd`. Ordered 2026-12-26.
+- **Controller box:** 3D printed, 130 × 130 mm inside, holding a 100 mm DIN rail with the Waveshare, the 5 V converter
+  and the 12 V supply. Recessed 1/8" plexiglass lid (cut on the Shaper Origin) on four M3 pan screws into inserts; four
+  back holes near the corners so the rail can be populated before the box goes on the wall; three bottom ports (AC,
+  12 V to the valve, Cat5). Model: `~/Documents/air valve box/controller_box.scad`.
 
 ## Firmware (`airvalve_esp32/`)
 
 - **Button:** a press toggles the valve.
-- **Auto-off:** an open valve closes after `autooff` minutes (default 60, saved in flash).
+- **Auto-off:** an open valve closes after `autooff` minutes (1-720, default 60, saved in flash; this unit: 120).
+  Each opening restarts the timer.
 - **Boot:** the relay is driven off before anything else, so the valve is closed after any reset.
 - **Web:**
 
