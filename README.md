@@ -92,6 +92,33 @@ The LED's common anode goes to +12 V.
 
 **Valve:** 2 wires, 18-20 AWG, about 6 ft: + to +12 V, − to the relay's NO.
 
+**Connectors (no RJ45, nothing soldered to the Cat5).** The Cat5 must slide back out through either box's sleeve,
+and the button must come out of its box, so every field wire ends in a clamp that lets go:
+
+- **Button box: Wago 221 compact lever connectors** (24-12 AWG; from a Peppy 90-piece kit with 221-412, -413, -415
+  and the inline 221-2401). One 221-413 joins both oranges and the LED anode; four 221-412s (or 221-2401s) join green,
+  white/green, blue and white/blue to the button leads. The 1 kΩ cathode resistors stay soldered on the button's own
+  leads. To remove the button: lift the levers, unscrew its ring nut, push it out the front. Tin or ferrule the
+  stranded button leads; Cat5's solid wire goes in bare (strip about 11 mm).
+- **Controller box: 7 screw-clamp DIN terminal blocks** (generic UK2.5B-style kit with end plates, end stops,
+  jumpers, markers and ferrules), left to right:
+
+  | Block | Wire | Inside connection |
+  |---|---|---|
+  | 1 (red) | orange + white/orange | +12 V after the PTC |
+  | 2 | green | relay NO |
+  | 3 | white/green | 2N3904 collector |
+  | 4 (blue) | blue | 1 kΩ to IO2 |
+  | 5 (grey) | white/blue | GND |
+  | 6 | valve + | +12 V |
+  | 7 | valve − | relay NO |
+
+  Strip Cat5 about 8 mm and fold it back on itself (or use the smallest ferrule), tighten firmly, tug-test. Seven
+  blocks plus end plate and two stops take about 45 mm of rail; check the fit beside the supplies and the Waveshare.
+  Leave about 10 cm of slack in each box with a zip tie at the entry so a pull on the cable doesn't load the clamps.
+- Not used: the Wago 2002 (22-12 AWG, too large for 24 AWG Cat5) and Wago 2773 push-in Wall Nuts (too large, and
+  wires come out only by twisting).
+
 ## Enclosures and plate
 
 - **Button:** 22 mm, momentary (not latching), stainless anti-vandal style, bi-color red/green common-anode LED
