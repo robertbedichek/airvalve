@@ -177,7 +177,7 @@ line(190, 395, 300, 395); dot(250, 395); gnd_b(250, 395)
 text(196, 440, "−Vo = board ground; not", 9, c="#444"); text(196, 451, "joined to the 12 V return", 9, c="#444")
 
 # --- U1: Waveshare ESP32-S3-Relay-1CH
-rect(300, 290, 150, 300, fill="#eef4fb")
+rect(300, 290, 150, 330, fill="#eef4fb")
 text(375, 310, "U1  Waveshare", 11, "middle", "bold"); text(375, 324, "ESP32-S3-Relay-1CH", 10, "middle", "bold")
 text(306, 349, "5V", 10); text(306, 399, "GND", 10)
 text(455, 324, "COM", 9, c="#444")
@@ -192,7 +192,8 @@ text(375, 424, "4-pin header:", 9, "middle", c="#444")
 text(444, 444, "3V3 (red)", 10, "end"); text(444, 504, "IO2 (orange)", 10, "end"); text(444, 564, "GND (black)", 10, "end")
 text(375, 470, "firmware: press ≥ 0.15 s toggles;", 8, "middle", c="#444")
 text(375, 481, "auto-off 120 min; boots closed", 8, "middle", c="#444")
-text(375, 584, "IO1 (yellow): not used", 8, "middle", c="#444")
+text(444, 604, "IO1 (yellow)", 10, "end"); line(450, 600, 486, 600)
+line(482, 594, 492, 606, w=1.6); line(482, 606, 492, 594, w=1.6); text(498, 604, "NC / spare", 9, c="#444")
 
 # relay COM to ground
 line(450, 330, 480, 330); gnd(480, 330)
@@ -287,7 +288,7 @@ for i, s in enumerate(notes):
 # title block
 rect(845, 735, 243, 100, sw=1.2)
 text(853, 755, "airvalve — controller schematic", 11, weight="bold")
-text(853, 773, "Rev G   2026-12-31", 10); text(853, 789, "Sheet 1 of 2 (parts and wiring: sheet 2)", 9, c="#444")
+text(853, 773, "Rev H   2026-12-31", 10); text(853, 789, "Sheet 1 of 2 (parts and wiring: sheet 2)", 9, c="#444")
 text(853, 805, "Source: airvalve/docs/schematic.py", 9, c="#444"); text(853, 821, "Wire colours: T568B", 9, c="#444")
 
 svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="11in" height="8.5in" '

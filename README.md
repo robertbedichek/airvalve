@@ -175,5 +175,6 @@ It uses the same FQBN and partition layout as recirc (16 MB flash, two 3 MB OTA 
 
 ## Not done yet
 
+- Mount the small proto board (the controller-side resistors, Q1 and C2) to the case or the DIN rail; on the bench it hangs on its wires.
 - Telemetry to bedichek.org and pulling firmware updates from it, the way recirc does.
 - An optional flow or pressure switch to confirm the valve really opened.
