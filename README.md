@@ -70,7 +70,7 @@ ground when the relay is on.
 
 **Button input (in the controller box, at the board):**
 - IO2 on the 4-pin header. Header leads: black GND, red 3V3, **orange IO2**, yellow IO1 (unused).
-- **4.7 kΩ from IO2 to 3V3** and **100 nF from IO2 to GND**; the internal pull-up alone is too weak for 60 ft.
+- **4.7 kΩ from IO2 to 3V3** and **68 nF from IO2 to GND** (anything 47-100 nF works); the internal pull-up alone is too weak for 60 ft.
 - **1 kΩ in series** between the Cat5 blue wire and IO2, to limit current from spikes picked up on the long run.
 - The button's other contact goes to GND. The firmware accepts a press held at least 0.15 s.
 - A press while the valve is open closes it.
@@ -88,10 +88,11 @@ The LED's common anode goes to +12 V.
 |---|---|---|
 | Blue | blue | IO2 (button contact) |
 | Blue | white/blue | GND (button contact) |
-| Orange | orange + white/orange | +12 V (LED common anode), via R7 220 Ω |
+| Orange | orange | +12 V (LED common anode), via R7 220 Ω |
+| Orange | white/orange | spare |
 | Green | green | green LED cathode (from NO) |
 | Green | white/green | red LED cathode (from the 2N3904 collector) |
-| Brown | | spare |
+| Brown | brown + white/brown | spare |
 
 **Valve:** 2 wires, 18-20 AWG, about 6 ft: + to +12 V, − to the relay's NO.
 
@@ -99,7 +100,7 @@ The LED's common anode goes to +12 V.
 and the button must come out of its box, so every field wire ends in a clamp that lets go:
 
 - **Button box: Wago 221 compact lever connectors** (24-12 AWG; from a Peppy 90-piece kit with 221-412, -413, -415
-  and the inline 221-2401). One 221-413 joins both oranges and the LED anode; four 221-412s (or 221-2401s) join green,
+  and the inline 221-2401). Five 221-412s (or 221-2401s) join orange, green,
   white/green, blue and white/blue to the button leads. The 1 kΩ cathode resistors stay soldered on the button's own
   leads. To remove the button: lift the levers, unscrew its ring nut, push it out the front. Tin or ferrule the
   stranded button leads; Cat5's solid wire goes in bare (strip about 11 mm).
@@ -108,7 +109,7 @@ and the button must come out of its box, so every field wire ends in a clamp tha
 
   | Block | Wire | Inside connection |
   |---|---|---|
-  | 1 (red) | orange + white/orange | +12 V via R7 220 Ω |
+  | 1 (red) | orange | +12 V via R7 220 Ω |
   | 2 | green | relay NO |
   | 3 | white/green | 2N3904 collector |
   | 4 (blue) | blue | 1 kΩ to IO2 |

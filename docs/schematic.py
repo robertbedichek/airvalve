@@ -153,7 +153,7 @@ text(50, 254, "capped — PS1 has no", 8, c="#444"); text(50, 264, "earth pin; p
 line(190, 165, 205, 165)
 line(205, 165, 290, 165); dot(290, 165); flag(290, 165)
 diode_v_up(290, 235, 165, fill="#fff")
-text(304, 196, "D1 P6KE18A", 10); text(304, 208, "TVS (optional)", 9, c="#444")
+text(304, 196, "D1 P6KE18A", 10); text(304, 208, "TVS", 9, c="#444")
 gnd(290, 235, 6)
 line(190, 215, 240, 215); gnd(240, 215)
 
@@ -207,7 +207,7 @@ line(690, 200, 760, 200)
 # button conditioning
 line(450, 440, 500, 440); res_v(500, 440, 500, "R4 4.7 kΩ")
 line(450, 500, 600, 500); dot(500, 500); dot(560, 500)
-cap_v(560, 500, 560, "C2 100 nF")
+cap_v(560, 500, 560, "C2 68 nF")
 res_h(600, 690, 500, "R3 1 kΩ")
 line(690, 500, 760, 500)
 line(450, 560, 760, 560); dot(560, 560); dot(640, 560); gnd(640, 560)
@@ -225,11 +225,11 @@ for n, y, f in tb:
     text(775, y + 4, str(n), 10, "middle", "bold")
 
 # Cat5 run
-text(842, 390, "Cat5", 10, "middle", "bold"); text(842, 403, "≈ 60 ft", 9, "middle", c="#444"); text(842, 416, "T568B;", 8, "middle", c="#444"); text(842, 427, "brown pair", 8, "middle", c="#444"); text(842, 438, "spare", 8, "middle", c="#444")
-line(790, 197, 885, 197, c=ORANGE, w=2.2); line(790, 203, 885, 203, c=ORANGE, w=2.2, dash="5 4")
+text(842, 390, "Cat5", 10, "middle", "bold"); text(842, 403, "≈ 60 ft", 9, "middle", c="#444"); text(842, 416, "T568B;", 8, "middle", c="#444"); text(842, 427, "spare: wht/orange", 8, "middle", c="#444"); text(842, 438, "and brown pair", 8, "middle", c="#444")
+line(790, 200, 885, 200, c=ORANGE, w=2.2)
 line(790, 260, 885, 260, c=GREEN, w=2.2); line(790, 300, 885, 300, c=GREEN, w=2.2, dash="5 4")
 line(790, 500, 885, 500, c=BLUE, w=2.2); line(790, 560, 885, 560, c=BLUE, w=2.2, dash="5 4")
-for y, s in ((192, "orange + wht/org"), (255, "green"), (295, "wht/green"), (495, "blue"), (555, "wht/blue")):
+for y, s in ((195, "orange"), (255, "green"), (295, "wht/green"), (495, "blue"), (555, "wht/blue")):
     text(842, y - 2, s, 8, "middle", c="#444")
 
 # button box
@@ -280,7 +280,7 @@ for i, s in enumerate(notes):
 # title block
 rect(845, 735, 243, 100, sw=1.2)
 text(853, 755, "airvalve — controller schematic", 11, weight="bold")
-text(853, 773, "Rev B   2026-12-31", 10); text(853, 789, "Sheet 1 of 2 (parts and wiring: sheet 2)", 9, c="#444")
+text(853, 773, "Rev C   2026-12-31", 10); text(853, 789, "Sheet 1 of 2 (parts and wiring: sheet 2)", 9, c="#444")
 text(853, 805, "Source: airvalve/docs/schematic.py", 9, c="#444"); text(853, 821, "Wire colours: T568B", 9, c="#444")
 
 svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="11in" height="8.5in" '
@@ -298,20 +298,20 @@ bom = [
     ("PS2", "Mean Well DDR-15G-5", "12 V → 5 V 3 A isolated DC/DC, DIN (wired)"),
     ("U1", "Waveshare ESP32-S3-Relay-1CH", "controller + 1 Form A relay, DIN"),
     ("R7", "220 Ω ¼ W (a fusible type opens most reliably)", "+12 V to the button box; sacrificial: limits a short to 55 mA, then opens"),
-    ("D1", "P6KE18A TVS diode (on hand)", "optional; cathode to +12 V"),
+    ("D1", "P6KE18A TVS diode", "across the 12 V rail; cathode to +12 V"),
     ("Q1", "2N3904 NPN", "drives the red LED"),
     ("R1, R4", "4.7 kΩ ¼ W", "NO pull-up; IO2 pull-up"),
     ("R2", "47 kΩ ¼ W", "NO → Q1 base"),
     ("R3, R5, R6", "1 kΩ ¼ W", "IO2 series; LED cathodes (R5, R6 on the button leads)"),
-    ("C2", "100 nF ceramic", "IO2 to GND"),
+    ("C2", "68 nF ceramic (anything 47–100 nF works)", "IO2 to GND"),
     ("S1 + LED1", "Adafruit 3423, 22 mm, bi-colour common anode", "in the button box"),
     ("X1", "7 DIN screw terminal blocks + end plate, 2 end stops", "field wires in the controller box"),
-    ("—", "Wago 221-413 ×1, 221-412 (or 221-2401) ×4", "field wires in the button box"),
+    ("—", "Wago 221-412 (or 221-2401) ×5", "field wires in the button box"),
     ("—", "Cat5 ≈ 60 ft; 2-wire 18–20 AWG ≈ 6 ft; 3-wire AC cord", ""),
     ("(spare)", "Mean Well HDR-15-5", "alternative for PS2 (5 V straight from AC); not used"),
 ]
 x1 = [
-    ("1 (red)", "orange + wht/orange", "+12 V via R7 220 Ω", "LED common anode"),
+    ("1 (red)", "orange", "+12 V via R7 220 Ω", "LED common anode"),
     ("2", "green", "relay NO", "green LED cathode (via R5)"),
     ("3", "wht/green", "Q1 collector", "red LED cathode (via R6)"),
     ("4 (blue)", "blue", "R3 1 kΩ → IO2", "button contact"),
@@ -338,7 +338,7 @@ page2 = f"""
 Leave about 10 cm of slack in each box with a zip tie at the entry so a pull on the cable doesn't load the clamps.
 R1, R2, Q1, R3, R4 and C2 sit on a small perfboard (or on U1's header leads) beside the terminals.</p>
 <h2>Button box (Wago 221)</h2>
-<p class="small">One 221-413 joins orange, wht/orange and the LED common anode. Four 221-412s join green → R5 → green cathode,
+<p class="small">Five 221-412s: orange → LED common anode, green → R5 → green cathode,
 wht/green → R6 → red cathode, and blue / wht/blue → the two switch contacts. Strip Cat5 about 11 mm; tin or ferrule the
 button's stranded leads.</p>
 <h2>Power-up checks</h2><ol>{"".join(f"<li>{html.escape(c)}</li>" for c in checks)}</ol>
