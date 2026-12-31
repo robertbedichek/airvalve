@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="136.5mm" height="136.5mm" viewBox="-2 -2 136.5 136.5">
+<title>Controller box lid, 1/8in clear acrylic: 132.5 x 132.5 mm, R3.75 corners, 4 x 3.4 mm holes 6.25 mm from edges</title>
+<rect x="0" y="0" width="132.5" height="132.5" rx="3.75" ry="3.75" fill="#000000" stroke="#000000" stroke-width="0.1"/>
+<circle cx="6.25" cy="6.25" r="1.7" fill="#ffffff" stroke="#000000" stroke-width="0.1"/>
+<circle cx="6.25" cy="126.25" r="1.7" fill="#ffffff" stroke="#000000" stroke-width="0.1"/>
+<circle cx="126.25" cy="6.25" r="1.7" fill="#ffffff" stroke="#000000" stroke-width="0.1"/>
+<circle cx="126.25" cy="126.25" r="1.7" fill="#ffffff" stroke="#000000" stroke-width="0.1"/>
+</svg>

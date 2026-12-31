@@ -1,0 +1,98 @@
+// Air-valve controller: DIN-rail (TH35-7.5) card carrier for the small proto board.
+// The board stands on edge, square to the rail (like a thin DIN module), slides down two grooves onto a stop,
+// and is held by a zip tie through both uprights above its top edge.
+// Axes: X along the rail (carrier width), Y across the rail, Z out from the wall; z = 0 is the rail's front face.
+// Print lying on the X = 0 face (the YZ profile flat on the bed), no supports: grooves and tie holes are short bridges.
+// part = "carrier" (for STL) | "assembly" (carrier + ghost rail and board, for renders)
+part = "assembly";
+$fn = 48;
+
+// ---- the board (MEASURE: placeholders) ----
+bw = 30;      // board width, across the rail (Y)
+bh = 30;      // board height, out from the rail (Z)
+bt = 1.6;     // board thickness
+sold = 2.5;   // solder joints / leads below the board (solder side faces -X)
+comp = 10;    // tallest part above the board (component side faces +X)
+edge = 1.2;   // how far the grooves cover the board's side edges (keep pads this close to the edge free)
+
+// ---- carrier ----
+clr = 0.2;                  // board clearance per side in the grooves
+gw = bt + 0.4;              // groove width
+xs = sold + 0.5;            // groove starts here: room for the solder side
+wx = xs + gw + 4;           // carrier width along the rail
+base_t = 4;                 // base bar thickness
+lift = 2;                   // board bottom edge sits this far above the base (room for leads on the bottom edge)
+uw = 2.5;                   // solid upright behind the groove
+top_extra = 4;              // upright above the board, for the zip-tie holes
+tie_w = 4; tie_h = 2;       // zip-tie hole (along Y, through both uprights)
+
+yi = bw/2 - edge;           // upright inner face
+yo = bw/2 + clr + uw;       // upright outer face
+zb = base_t + lift;         // board bottom edge
+zt = zb + bh + top_extra;   // top of the uprights
+
+// ---- DIN TH35-7.5 rail ----
+rail_w = 35; flange = 1.0; hat_w = 27; rail_d = 7.5;
+lip_in = rail_w/2 - 1.3;    // lips reach 1.3 mm over each flange
+lip_z = flange + 0.2;       // lip top face this far behind the rail face
+lip_t = 1.4;
+// fixed hook on -Y
+hook_o = rail_w/2 + 2.0;
+// spring latch on +Y: a leaf hung from the upright, flexes outward in Y
+leaf_gap = 1.0; leaf_t = 1.6;
+leaf_i = max(yo, rail_w/2 + 0.2) + leaf_gap;
+leaf_o = leaf_i + leaf_t;
+leaf_top = base_t + 16;     // where the leaf joins the upright (~24 mm of spring)
+tab = 2.5;                  // pry tab on the leaf's foot
+
+module profile_base() {
+  // base bar
+  translate([-hook_o, 0]) square([hook_o + yo, base_t]);
+  // fixed hook (-Y)
+  translate([-hook_o, -(lip_z + lip_t)]) square([hook_o - rail_w/2 - 0.2, lip_z + lip_t + 0.01]);
+  translate([-hook_o, -(lip_z + lip_t)]) square([hook_o - lip_in, lip_t]);
+  // leaf (+Y), its bridge to the upright, the latch lip with a 45 deg lead-in, and a pry tab
+  translate([leaf_i, -(lip_z + lip_t + (leaf_i - lip_in))]) square([leaf_t, leaf_top + 3 + lip_z + lip_t + (leaf_i - lip_in)]);
+  translate([yo - 0.01, leaf_top]) square([leaf_o - yo + 0.01, 3]);
+  polygon([[lip_in, -lip_z], [leaf_i + 0.01, -lip_z], [leaf_i + 0.01, -(lip_z + lip_t + (leaf_i - lip_in))], [lip_in, -(lip_z + lip_t)]]);
+  translate([leaf_o - 0.01, -(lip_z + lip_t + (leaf_i - lip_in))]) square([tab, 2]);
+}
+
+module carrier() {
+  difference() {
+    union() {
+      linear_extrude(wx) profile_base();                                   // extruded along +X (the rail)
+      for (s = [-1, 1]) translate([0, 0, 0]) linear_extrude(wx)            // uprights
+        translate([s < 0 ? -yo : yi, base_t - 0.01]) square([yo - yi, zt - base_t + 0.01]);
+    }
+    // grooves (run along Z, open at the top, stop at the board's bottom edge)
+    for (s = [-1, 1]) translate([0, 0, xs])
+      linear_extrude(gw) translate([s < 0 ? -(bw/2 + clr) : yi - 0.01, zb]) square([bw/2 + clr - yi + 0.01, zt]);
+    // zip-tie holes along Y through both uprights, just above the board's top edge
+    translate([0, zb + bh + 0.5 + tie_h/2, xs + gw/2]) cube([2*yo + 2, tie_h, tie_w], center=true);
+  }
+}
+
+module rail() {
+  color("silver") translate([0, 0, -40]) linear_extrude(80) union() {
+    translate([-rail_w/2, -flange]) square([rail_w/2 - hat_w/2 + 1, flange]);
+    translate([hat_w/2 - 1, -flange]) square([rail_w/2 - hat_w/2 + 1, flange]);
+    translate([-hat_w/2, -rail_d]) square([1, rail_d]);
+    translate([hat_w/2 - 1, -rail_d]) square([1, rail_d]);
+    translate([-hat_w/2, -rail_d]) square([hat_w, 1]);
+  }
+}
+
+module board() {
+  color("DarkSlateGray") translate([-bw/2, zb, xs + 0.2]) cube([bw, bh, bt]);   // (in carrier coords: Y, Z, X)
+}
+
+// carrier coords above are (Y, Z, X) = (x, y, z) of the extrusion; map to world X along rail, Y across, Z out.
+module to_world() multmatrix([[0,0,1,0],[1,0,0,0],[0,1,0,0],[0,0,0,1]]) children();
+
+if (part == "carrier") {
+  carrier();                                  // print orientation: X = 0 face on the bed
+} else {
+  to_world() { color("Gold") carrier(); board(); }
+  multmatrix([[0,0,1,0],[1,0,0,0],[0,1,0,0],[0,0,0,1]]) rail();
+}

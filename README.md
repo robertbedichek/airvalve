@@ -130,7 +130,7 @@ and the button must come out of its box, so every field wire ends in a clamp tha
   (Adafruit 3423).
 - **Button box:** 3D printed in PLA, 85 × 85 × 45 mm deep, 6 mm corner radius. The plate sits in a lip; four corner
   bosses take M3 heat-set inserts; two M4 holes in the back for the wall; the Cat5 enters through a side sleeve with a
-  zip-tie anchor. Model: `~/Documents/air valve box/air_valve_box.scad` (three planned, one per garage location).
+  zip-tie anchor. Model: [`hardware/air_valve_box.scad`](hardware/air_valve_box.scad) (three planned, one per garage location).
 - **Front plate:** Front Panel Express, 80.5 × 80.5 × 2.5 mm, natural anodized aluminum, 3.75 mm corner radius,
   22 mm button hole at the center, four Ø3.4 mm plain holes (no countersink) for M3 pan-head screws, 6.25 mm in from
   each edge (68 mm square). Engraved "Compressed Air" above and "Valve Control" below the button, each centered.
@@ -138,7 +138,10 @@ and the button must come out of its box, so every field wire ends in a clamp tha
 - **Controller box:** 3D printed, 130 × 130 mm inside, holding a 100 mm DIN rail with the Waveshare, the 5 V converter
   and the 12 V supply. Recessed 1/8" plexiglass lid (cut on the Shaper Origin) on four M3 pan screws into inserts; four
   back holes near the corners so the rail can be populated before the box goes on the wall; three bottom ports (AC,
-  12 V to the valve, Cat5). Model: `~/Documents/air valve box/controller_box.scad`.
+  12 V to the valve, Cat5). Model: [`hardware/controller_box.scad`](hardware/controller_box.scad); lid outline
+  `hardware/lid_plexiglass_v3.dxf`/`.svg`.
+- **Proto-board carrier (draft):** [`hardware/proto_carrier.scad`](hardware/proto_carrier.scad) clips onto the DIN rail and holds
+  the small proto board on edge in two grooves, with a zip tie over its top edge. Renders in `hardware/renders/`.
 
 ## Firmware (`airvalve_esp32/`)
 
