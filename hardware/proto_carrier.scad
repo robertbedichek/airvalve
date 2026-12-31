@@ -7,13 +7,13 @@
 part = "assembly";
 $fn = 48;
 
-// ---- the board (MEASURE: placeholders) ----
-bw = 30;      // board width, across the rail (Y)
-bh = 30;      // board height, out from the rail (Z)
+// ---- the board (measured 2026-12-31: 25.5 x 30.5 x 1.6, 16 mm overall with parts and solder) ----
+bw = 25.5;    // board width, across the rail (Y): between the two clear edges that sit in the grooves
+bh = 30.5;    // board height, out from the rail (Z)
 bt = 1.6;     // board thickness
-sold = 2.5;   // solder joints / leads below the board (solder side faces -X)
-comp = 10;    // tallest part above the board (component side faces +X)
-edge = 1.2;   // how far the grooves cover the board's side edges (keep pads this close to the edge free)
+sold = 3;     // solder joints / leads below the board (solder side faces -X, toward the Waveshare)
+comp = 11.4;  // tallest part above the board (component side faces +X); sold + bt + comp = 16
+edge = 1.2;   // how far the grooves cover the board's side edges (clear edges: 2 mm and 5 mm)
 
 // ---- carrier ----
 clr = 0.2;                  // board clearance per side in the grooves
@@ -85,6 +85,8 @@ module rail() {
 
 module board() {
   color("DarkSlateGray") translate([-bw/2, zb, xs + 0.2]) cube([bw, bh, bt]);   // (in carrier coords: Y, Z, X)
+  color("Tomato", 0.35) translate([-bw/2 + 1, zb + 1, xs + 0.2 - sold]) cube([bw - 2, bh - 2, sold]);           // solder side
+  color("SkyBlue", 0.35) translate([-bw/2 + 1, zb + 1, xs + 0.2 + bt]) cube([bw - 2, bh - 2, comp]);           // parts
 }
 
 // carrier coords above are (Y, Z, X) = (x, y, z) of the extrusion; map to world X along rail, Y across, Z out.
