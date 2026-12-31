@@ -30,14 +30,13 @@ The board needs **5 V only** at its screw terminals.
 
 **Bench build (as tested 2026-12):** 12 VDC supply, then 4 × 1N4007 in series (anode toward 12 V; about 3 V drop and
 reverse-polarity protection), then an AMS1117-5.0 module into the Waveshare 5 V / GND terminals. Without the diodes
-the LDO ran warm. Fuse, TVS diodes and bulk caps are left out on the bench.
+the LDO ran warm. TVS diodes and bulk caps are left out on the bench.
 
 **Final build, all on DIN rail in the controller box** (parts on hand 2026-12; PS2 = DDR-15G-5 from the 12 V):
 
 | Part | Does |
 |---|---|
 | Mean Well HDR-30-12 (HDR-15-12 if the valve draws ≤ 0.5 A) | 120 VAC to 12 VDC for the valve, the lights and the 5 V converter |
-| Fuse, about 1 A, on the 12 V output | |
 | Mean Well DDR-15G-5 (or HDR-15-5 straight from AC) | 12 V to 5 V for the Waveshare |
 | Waveshare ESP32-S3-Relay-1CH | DIN-mount controller and relay |
 
@@ -76,10 +75,10 @@ ground when the relay is on.
 - The button's other contact goes to GND. The firmware accepts a press held at least 0.15 s.
 - A press while the valve is open closes it.
 
-**+12 V to the button box:** through a **PTC (about 100 mA hold)** in the controller box, so a short in the cable or box
-can't take down the controller.
+**+12 V to the button box:** through a **220 Ω 1 W resistor (R7)** in the controller box, so a short in the cable or box
+draws at most 55 mA and can't take down the controller. There are no fuses: the HDR-30-12 limits its own output.
 
-**In the button box:** only the button and **one 1 kΩ resistor in each LED cathode lead** (about 9 mA per color at 12 V).
+**In the button box:** only the button and **one 1 kΩ resistor in each LED cathode lead** (about 8 mA per color at 12 V with R7).
 The LED's common anode goes to +12 V.
 
 **Cat5 (T568B colors):**
@@ -88,7 +87,7 @@ The LED's common anode goes to +12 V.
 |---|---|---|
 | Blue | blue | IO2 (button contact) |
 | Blue | white/blue | GND (button contact) |
-| Orange | orange + white/orange | +12 V (LED common anode), via the PTC |
+| Orange | orange + white/orange | +12 V (LED common anode), via R7 220 Ω |
 | Green | green | green LED cathode (from NO) |
 | Green | white/green | red LED cathode (from the 2N3904 collector) |
 | Brown | | spare |
@@ -108,7 +107,7 @@ and the button must come out of its box, so every field wire ends in a clamp tha
 
   | Block | Wire | Inside connection |
   |---|---|---|
-  | 1 (red) | orange + white/orange | +12 V after the PTC |
+  | 1 (red) | orange + white/orange | +12 V via R7 220 Ω |
   | 2 | green | relay NO |
   | 3 | white/green | 2N3904 collector |
   | 4 (blue) | blue | 1 kΩ to IO2 |

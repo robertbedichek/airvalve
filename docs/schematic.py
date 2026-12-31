@@ -151,8 +151,7 @@ line(20, 215, 90, 215); text(22, 210, "N (white)", 9, c="#444")
 line(20, 250, 46, 250, c=GREEN); text(22, 245, "G (green)", 9, c="#444")
 text(50, 254, "capped — PS1 has no", 8, c="#444"); text(50, 264, "earth pin; plastic box", 8, c="#444")
 line(190, 165, 205, 165)
-fuse_h(205, 255, 165, "F1 1 A slow")
-line(255, 165, 290, 165); dot(290, 165); flag(290, 165)
+line(205, 165, 290, 165); dot(290, 165); flag(290, 165)
 diode_v_up(290, 235, 165, fill="#fff")
 text(304, 196, "D1 P6KE18A", 10); text(304, 208, "TVS (optional)", 9, c="#444")
 gnd(290, 235, 6)
@@ -200,9 +199,9 @@ dot(610, 260); res_v(610, 260, 312, "R2 47 kΩ", side="left"); line(610, 312, 61
 line(cx, cy, cx, 300); line(cx, 300, 760, 300)
 text(cx + 26, 346, "Q1 2N3904", 10)
 gnd(ex, ey, 4)
-# PTC to the button box
+# current limit to the button box
 flag(600, 200); line(600, 200, 615, 200)
-fuse_h(615, 690, 200, "F2 PTC 100 mA hold", ptc=True)
+res_h(615, 690, 200, "R7 220 Ω 1 W")
 line(690, 200, 760, 200)
 
 # button conditioning
@@ -269,9 +268,10 @@ text(978, 689, "open while powered,", 9, c="#444"); text(978, 701, "closes when 
 notes = [
     "Relay ON: NO is at ground → valve powered (open), green lit, Q1 off so red is dark.",
     "Relay OFF: R1 (and the valve) pull NO to ≈ 11 V → valve closed, green dark, Q1 on so red is lit.   No 12 V: both dark.",
-    "R1/R2 = 4.7 k / 47 k so NO sits near 12 V when off (10 k / 10 k left green dimly lit).   R5, R6 ≈ 9 mA per LED colour.",
+    "R1/R2 = 4.7 k / 47 k so NO sits near 12 V when off (10 k / 10 k left green dimly lit).   R7 + R5/R6 ≈ 8 mA per LED colour.",
     "Button: R4 pull-up + C2 filter at the board (internal pull-up too weak for 60 ft); R3 limits current from spikes on the cable.",
-    "One common ground: PS2 is isolated, so its −Vo is joined to the 12 V return at one point.   F1: size for the valve's rated current.",
+    "One common ground: PS2 is isolated, so its −Vo is joined to the 12 V return at one point.   No fuses: PS1 limits its own output (hiccup).",
+    "R7 limits a short in the Cat5 or button box to 55 mA (0.65 W in R7), so the controller keeps running.",
 ]
 text(14, 745, "How it works", 11, weight="bold")
 for i, s in enumerate(notes):
@@ -280,7 +280,7 @@ for i, s in enumerate(notes):
 # title block
 rect(845, 735, 243, 100, sw=1.2)
 text(853, 755, "airvalve — controller schematic", 11, weight="bold")
-text(853, 773, "Rev A   2026-12-30", 10); text(853, 789, "Sheet 1 of 2 (parts and wiring: sheet 2)", 9, c="#444")
+text(853, 773, "Rev B   2026-12-31", 10); text(853, 789, "Sheet 1 of 2 (parts and wiring: sheet 2)", 9, c="#444")
 text(853, 805, "Source: airvalve/docs/schematic.py", 9, c="#444"); text(853, 821, "Wire colours: T568B", 9, c="#444")
 
 svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="11in" height="8.5in" '
@@ -297,8 +297,7 @@ bom = [
     ("PS1", "Mean Well HDR-30-12", "120 VAC → 12 V 2 A, DIN (two bought; one is a spare)"),
     ("PS2", "Mean Well DDR-15G-5", "12 V → 5 V 3 A isolated DC/DC, DIN (wired)"),
     ("U1", "Waveshare ESP32-S3-Relay-1CH", "controller + 1 Form A relay, DIN"),
-    ("F1", "1 A slow-blow fuse + holder", "on PS1 +V; size to the valve's rated current"),
-    ("F2", "PTC resettable fuse, 100 mA hold (e.g. Bourns MF-R010)", "+12 V to the button box"),
+    ("R7", "220 Ω 1 W", "+12 V to the button box; limits a cable short to 55 mA"),
     ("D1", "P6KE18A TVS diode (on hand)", "optional; cathode to +12 V"),
     ("Q1", "2N3904 NPN", "drives the red LED"),
     ("R1, R4", "4.7 kΩ ¼ W", "NO pull-up; IO2 pull-up"),
@@ -312,12 +311,12 @@ bom = [
     ("(spare)", "Mean Well HDR-15-5", "alternative for PS2 (5 V straight from AC); not used"),
 ]
 x1 = [
-    ("1 (red)", "orange + wht/orange", "+12 V after F2 (PTC)", "LED common anode"),
+    ("1 (red)", "orange + wht/orange", "+12 V via R7 220 Ω", "LED common anode"),
     ("2", "green", "relay NO", "green LED cathode (via R5)"),
     ("3", "wht/green", "Q1 collector", "red LED cathode (via R6)"),
     ("4 (blue)", "blue", "R3 1 kΩ → IO2", "button contact"),
     ("5 (grey)", "wht/blue", "GND", "button contact"),
-    ("6", "valve +", "+12 V (after F1)", "valve +"),
+    ("6", "valve +", "+12 V", "valve +"),
     ("7", "valve −", "relay NO", "valve −"),
 ]
 checks = [
@@ -326,7 +325,7 @@ checks = [
     "Valve disconnected, cable connected: red lit at rest. avctl cmd on 1 → green lit, red dark; X1-2 ≈ 0 V. "
     "avctl cmd off → X1-2 ≈ 11 V, red lit.",
     "Press the button: the valve state toggles (watch avctl log).",
-    "Connect the valve: it opens on 'on' and closes on 'off'. Measure its current while it moves and check F1 and PS1 against it.",
+    "Connect the valve: it opens on 'on' and closes on 'off'. Measure its current while it moves and check PS1 (2 A) against it.",
     "Unplug the AC: the valve closes (auto-return) and the light goes dark; at power-up the valve stays closed and red lights.",
 ]
 page2 = f"""
