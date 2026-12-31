@@ -201,7 +201,7 @@ text(cx + 26, 346, "Q1 2N3904", 10)
 gnd(ex, ey, 4)
 # current limit to the button box
 flag(600, 200); line(600, 200, 615, 200)
-res_h(615, 690, 200, "R7 220 Ω 1 W")
+res_h(615, 690, 200, "R7 220 Ω ¼ W"); text(652, 222, "sacrificial (thermal fuse)", 8, "middle", c="#444")
 line(690, 200, 760, 200)
 
 # button conditioning
@@ -271,7 +271,7 @@ notes = [
     "R1/R2 = 4.7 k / 47 k so NO sits near 12 V when off (10 k / 10 k left green dimly lit).   R7 + R5/R6 ≈ 8 mA per LED colour.",
     "Button: R4 pull-up + C2 filter at the board (internal pull-up too weak for 60 ft); R3 limits current from spikes on the cable.",
     "One common ground: PS2 is isolated, so its −Vo is joined to the 12 V return at one point.   No fuses: PS1 limits its own output (hiccup).",
-    "R7 limits a short in the Cat5 or button box to 55 mA (0.65 W in R7), so the controller keeps running.",
+    "R7 limits a short in the Cat5 or button box to 55 mA; at 0.65 W it overheats and opens, acting as a thermal fuse. Mount it off the board, clear of plastic.",
 ]
 text(14, 745, "How it works", 11, weight="bold")
 for i, s in enumerate(notes):
@@ -297,7 +297,7 @@ bom = [
     ("PS1", "Mean Well HDR-30-12", "120 VAC → 12 V 2 A, DIN (two bought; one is a spare)"),
     ("PS2", "Mean Well DDR-15G-5", "12 V → 5 V 3 A isolated DC/DC, DIN (wired)"),
     ("U1", "Waveshare ESP32-S3-Relay-1CH", "controller + 1 Form A relay, DIN"),
-    ("R7", "220 Ω 1 W", "+12 V to the button box; limits a cable short to 55 mA"),
+    ("R7", "220 Ω ¼ W (a fusible type opens most reliably)", "+12 V to the button box; sacrificial: limits a short to 55 mA, then opens"),
     ("D1", "P6KE18A TVS diode (on hand)", "optional; cathode to +12 V"),
     ("Q1", "2N3904 NPN", "drives the red LED"),
     ("R1, R4", "4.7 kΩ ¼ W", "NO pull-up; IO2 pull-up"),

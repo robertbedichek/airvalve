@@ -75,8 +75,9 @@ ground when the relay is on.
 - The button's other contact goes to GND. The firmware accepts a press held at least 0.15 s.
 - A press while the valve is open closes it.
 
-**+12 V to the button box:** through a **220 Ω 1 W resistor (R7)** in the controller box, so a short in the cable or box
-draws at most 55 mA and can't take down the controller. There are no fuses: the HDR-30-12 limits its own output.
+**+12 V to the button box:** through a **220 Ω ¼ W resistor (R7)** in the controller box, so a short in the cable or box
+draws at most 55 mA and can't take down the controller. At 0.65 W R7 overheats and opens,
+acting as a thermal fuse (replace it after a short); mount it off the board, clear of plastic. There are no fuses: the HDR-30-12 limits its own output.
 
 **In the button box:** only the button and **one 1 kΩ resistor in each LED cathode lead** (about 8 mA per color at 12 V with R7).
 The LED's common anode goes to +12 V.
