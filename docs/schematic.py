@@ -85,6 +85,13 @@ def gnd(x, y, lead=12):
     line(x - 10, yy, x + 10, yy, w=1.8); line(x - 6, yy + 4, x + 6, yy + 4, w=1.6); line(x - 2, yy + 8, x + 2, yy + 8, w=1.4)
 
 
+def gnd_b(x, y, lead=12):
+    """Board (5 V side) ground: open triangle. Not connected to the 12 V return."""
+    line(x, y, x, y + lead)
+    yy = y + lead
+    poly([(x - 9, yy), (x + 9, yy), (x, yy + 10), (x - 9, yy)], w=1.6)
+
+
 def flag(x, y, s="+12 V", up=True):
     """Supply net label: a short stub and a bar with the name."""
     yy = y - 14 if up else y + 14
@@ -166,8 +173,8 @@ text(184, 349, "+Vo", 10, "end"); text(184, 399, "−Vo", 10, "end")
 line(50, 345, 90, 345); flag(50, 345)
 line(60, 395, 90, 395); gnd(60, 395)
 line(190, 345, 300, 345)
-line(190, 395, 300, 395); dot(250, 395); gnd(250, 395)
-text(196, 440, "−Vo tied to the 12 V", 9, c="#444"); text(196, 451, "return here (one point)", 9, c="#444")
+line(190, 395, 300, 395); dot(250, 395); gnd_b(250, 395)
+text(196, 440, "−Vo = board ground; not", 9, c="#444"); text(196, 451, "joined to the 12 V return", 9, c="#444")
 
 # --- U1: Waveshare ESP32-S3-Relay-1CH
 rect(300, 290, 150, 300, fill="#eef4fb")
@@ -210,7 +217,7 @@ line(450, 500, 600, 500); dot(500, 500); dot(560, 500)
 cap_v(560, 500, 560, "C2 68 nF")
 res_h(600, 690, 500, "R3 220 Ω")
 line(690, 500, 760, 500)
-line(450, 560, 760, 560); dot(560, 560); dot(640, 560); gnd(640, 560)
+line(450, 560, 760, 560); dot(560, 560); dot(640, 560); gnd_b(640, 560)
 
 # valve terminals
 flag(700, 650); line(700, 650, 760, 650)
@@ -270,8 +277,8 @@ notes = [
     "Relay OFF: R1 (and the valve) pull NO to ≈ 11 V → valve closed, green dark, Q1 on so red is lit.   No 12 V: both dark.",
     "R1/R2 = 4.7 k / 33 k so NO sits near 10.6 V when off (10 k / 10 k left green dimly lit).   R7 + R5/R6 ≈ 8 mA per LED colour.",
     "Button: R4 pull-up + C2 filter at the board (internal pull-up too weak for 60 ft); R3 limits spikes from the cable. Pressed: IO2 ≈ 0.3 V.",
-    "One common ground: PS2 is isolated, so its −Vo is joined to the 12 V return at one point.   No fuses: PS1 limits its own output (hiccup).",
-    "R7 limits a short in the Cat5 or button box to 55 mA; at 0.65 W it overheats and opens, acting as a thermal fuse. Mount it off the board, clear of plastic.",
+    "Two separate grounds: ⏚ = 12 V return (relay COM, Q1, valve, LEDs); ▽ = board ground (PS2 −Vo, U1, button). PS2 is isolated: don't join them.",
+    "R7 limits a Cat5 or button-box short to 55 mA, then overheats and opens (thermal fuse; mount clear of plastic). No other fuses: PS1 limits itself.",
 ]
 text(14, 745, "How it works", 11, weight="bold")
 for i, s in enumerate(notes):
@@ -280,7 +287,7 @@ for i, s in enumerate(notes):
 # title block
 rect(845, 735, 243, 100, sw=1.2)
 text(853, 755, "airvalve — controller schematic", 11, weight="bold")
-text(853, 773, "Rev F   2026-12-31", 10); text(853, 789, "Sheet 1 of 2 (parts and wiring: sheet 2)", 9, c="#444")
+text(853, 773, "Rev G   2026-12-31", 10); text(853, 789, "Sheet 1 of 2 (parts and wiring: sheet 2)", 9, c="#444")
 text(853, 805, "Source: airvalve/docs/schematic.py", 9, c="#444"); text(853, 821, "Wire colours: T568B", 9, c="#444")
 
 svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="11in" height="8.5in" '
@@ -317,13 +324,13 @@ x1 = [
     ("2", "green", "relay NO", "green LED cathode (via R5)"),
     ("3", "wht/green", "Q1 collector", "red LED cathode (via R6)"),
     ("4 (blue)", "blue", "R3 220 Ω → IO2", "button contact"),
-    ("5 (grey)", "wht/blue", "GND", "button contact"),
+    ("5 (grey)", "wht/blue", "board GND (not 12 V return)", "button contact"),
     ("6", "valve +", "+12 V", "valve +"),
     ("7", "valve −", "relay NO", "valve −"),
 ]
 checks = [
     "PS1 alone, no load: 12.0 V at +V/−V (trim with its V ADJ pot if needed).",
-    "PS2: 5.0–5.1 V at U1's 5V/GND terminals; confirm −Vo is joined to the 12 V return.",
+    "PS2: 5.0–5.1 V at U1's 5V/GND terminals; with AC off, confirm no continuity between −Vo and PS1 −V (the grounds stay separate).",
     "Valve disconnected, cable connected: red lit at rest. avctl cmd on 1 → green lit, red dark; X1-2 ≈ 0 V. "
     "avctl cmd off → X1-2 ≈ 11 V, red lit.",
     "Press the button: the valve state toggles (watch avctl log).",

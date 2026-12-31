@@ -56,7 +56,7 @@ ground when the relay is on.
 
 | Point | Goes to |
 |---|---|
-| COM | 12 V ground |
+| COM | 12 V return (PS1 −V) |
 | NO | valve − wire; green LED cathode (via Cat5); 4.7 kΩ pull-up to +12 V; 33 kΩ to the 2N3904 base (47 kΩ also works) |
 | Valve + wire | +12 V |
 | 2N3904 | emitter to ground, collector to the red LED cathode (via Cat5) |
@@ -88,7 +88,7 @@ The LED's common anode goes to +12 V.
 | Pair | Wire | Use |
 |---|---|---|
 | Blue | blue | IO2 (button contact) |
-| Blue | white/blue | GND (button contact) |
+| Blue | white/blue | board GND (button contact; not the 12 V return) |
 | Orange | orange | +12 V (LED common anode), via R7 220 Ω |
 | Orange | white/orange | spare |
 | Green | green | green LED cathode (from NO) |
