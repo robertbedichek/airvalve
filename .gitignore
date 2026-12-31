@@ -4,3 +4,4 @@ build/
 airvalve_esp32/secrets.h
 airvalve_esp32/version.h
 __pycache__/
+docs/airvalve_schematic.html

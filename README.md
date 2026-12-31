@@ -13,6 +13,9 @@ restarts the timer. It always starts closed after a reboot or a power failure.
   second can be wired in parallel later.
 - **Distances:** button box to controller about 60 ft of Cat5; controller to valve about 6 ft of 2-wire 18-20 AWG.
 
+**Schematic:** [docs/airvalve_schematic.pdf](docs/airvalve_schematic.pdf) (sheet 1: circuit; sheet 2: parts, terminals, power-up
+checks), drawn by `docs/schematic.py`. More in the [wiki](https://github.com/robertbedichek/airvalve/wiki).
+
 The relay contact sets the light color (no GPIO involved), so it is right even if the firmware hangs:
 
 | Light | Means |
@@ -29,7 +32,7 @@ The board needs **5 V only** at its screw terminals.
 reverse-polarity protection), then an AMS1117-5.0 module into the Waveshare 5 V / GND terminals. Without the diodes
 the LDO ran warm. Fuse, TVS diodes and bulk caps are left out on the bench.
 
-**Final build (planned), all on DIN rail in the controller box:**
+**Final build, all on DIN rail in the controller box** (parts on hand 2026-12; PS2 = DDR-15G-5 from the 12 V):
 
 | Part | Does |
 |---|---|
