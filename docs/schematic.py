@@ -194,7 +194,7 @@ line(450, 370, 500, 370); dot(500, 370)
 line(500, 370, 500, 260); line(500, 260, 760, 260)
 netlabel(512, 388, "NO", "start")
 res_v(540, 175, 260, "R1 4.7 kΩ"); flag(540, 175); dot(540, 260)
-dot(610, 260); res_v(610, 260, 312, "R2 47 kΩ", side="left"); line(610, 312, 610, 330)
+dot(610, 260); res_v(610, 260, 312, "R2 33 kΩ", side="left"); line(610, 312, 610, 330)
 (cx, cy), (ex, ey) = npn(610, 330)
 line(cx, cy, cx, 300); line(cx, 300, 760, 300)
 text(cx + 26, 346, "Q1 2N3904", 10)
@@ -205,7 +205,7 @@ res_h(615, 690, 200, "R7 220 Ω ¼ W"); text(652, 222, "sacrificial (thermal fus
 line(690, 200, 760, 200)
 
 # button conditioning
-line(450, 440, 500, 440); res_v(500, 440, 500, "R4 4.7 kΩ")
+line(450, 440, 500, 440); res_v(500, 440, 500, "R4 2.2 kΩ")
 line(450, 500, 600, 500); dot(500, 500); dot(560, 500)
 cap_v(560, 500, 560, "C2 68 nF")
 res_h(600, 690, 500, "R3 1 kΩ")
@@ -268,7 +268,7 @@ text(978, 689, "open while powered,", 9, c="#444"); text(978, 701, "closes when 
 notes = [
     "Relay ON: NO is at ground → valve powered (open), green lit, Q1 off so red is dark.",
     "Relay OFF: R1 (and the valve) pull NO to ≈ 11 V → valve closed, green dark, Q1 on so red is lit.   No 12 V: both dark.",
-    "R1/R2 = 4.7 k / 47 k so NO sits near 12 V when off (10 k / 10 k left green dimly lit).   R7 + R5/R6 ≈ 8 mA per LED colour.",
+    "R1/R2 = 4.7 k / 33 k so NO sits near 10.6 V when off (10 k / 10 k left green dimly lit).   R7 + R5/R6 ≈ 8 mA per LED colour.",
     "Button: R4 pull-up + C2 filter at the board (internal pull-up too weak for 60 ft); R3 limits current from spikes on the cable.",
     "One common ground: PS2 is isolated, so its −Vo is joined to the 12 V return at one point.   No fuses: PS1 limits its own output (hiccup).",
     "R7 limits a short in the Cat5 or button box to 55 mA; at 0.65 W it overheats and opens, acting as a thermal fuse. Mount it off the board, clear of plastic.",
@@ -280,7 +280,7 @@ for i, s in enumerate(notes):
 # title block
 rect(845, 735, 243, 100, sw=1.2)
 text(853, 755, "airvalve — controller schematic", 11, weight="bold")
-text(853, 773, "Rev C   2026-12-31", 10); text(853, 789, "Sheet 1 of 2 (parts and wiring: sheet 2)", 9, c="#444")
+text(853, 773, "Rev D   2026-12-31", 10); text(853, 789, "Sheet 1 of 2 (parts and wiring: sheet 2)", 9, c="#444")
 text(853, 805, "Source: airvalve/docs/schematic.py", 9, c="#444"); text(853, 821, "Wire colours: T568B", 9, c="#444")
 
 svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="11in" height="8.5in" '
@@ -300,8 +300,9 @@ bom = [
     ("R7", "220 Ω ¼ W (a fusible type opens most reliably)", "+12 V to the button box; sacrificial: limits a short to 55 mA, then opens"),
     ("D1", "P6KE18A TVS diode", "across the 12 V rail; cathode to +12 V"),
     ("Q1", "2N3904 NPN", "drives the red LED"),
-    ("R1, R4", "4.7 kΩ ¼ W", "NO pull-up; IO2 pull-up"),
-    ("R2", "47 kΩ ¼ W", "NO → Q1 base"),
+    ("R1", "4.7 kΩ ¼ W", "NO pull-up"),
+    ("R2", "33 kΩ ¼ W (as built; 47 k also works)", "NO → Q1 base"),
+    ("R4", "2.2 kΩ ¼ W (as built)", "IO2 pull-up; with R3 = 1 k a press reads ≈ 1.0 V, over the 0.83 V spec: see R3"),
     ("R3, R5, R6", "1 kΩ ¼ W", "IO2 series; LED cathodes (R5, R6 on the button leads)"),
     ("C2", "68 nF ceramic (anything 47–100 nF works)", "IO2 to GND"),
     ("S1 + LED1", "Adafruit 3423, 22 mm, bi-colour common anode", "in the button box"),
