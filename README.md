@@ -71,8 +71,8 @@ ground when the relay is on.
 
 **Button input (in the controller box, at the board):**
 - IO2 on the 4-pin header. Header leads: black GND, red 3V3, **orange IO2**, yellow IO1 (unused).
-- **2.2 kΩ from IO2 to 3V3** (as built; 4.7 kΩ on the bench) and **68 nF from IO2 to GND** (anything 47-100 nF works); the internal pull-up alone is too weak for 60 ft.
-- **1 kΩ in series** between the Cat5 blue wire and IO2, to limit current from spikes picked up on the long run.
+- **1 kΩ from IO2 to 3V3** (4.7 kΩ on the bench), **220 Ω in series from the cable (R3)** and **68 nF from IO2 to GND** (anything 47-100 nF works); the internal pull-up alone is too weak for 60 ft.
+- **220 Ω in series** between the Cat5 blue wire and IO2, to limit current from spikes picked up on the long run.
 - The button's other contact goes to GND. The firmware accepts a press held at least 0.15 s.
 - A press while the valve is open closes it.
 
@@ -113,7 +113,7 @@ and the button must come out of its box, so every field wire ends in a clamp tha
   | 1 (red) | orange | +12 V via R7 220 Ω |
   | 2 | green | relay NO |
   | 3 | white/green | 2N3904 collector |
-  | 4 (blue) | blue | 1 kΩ to IO2 |
+  | 4 (blue) | blue | 220 Ω to IO2 |
   | 5 (grey) | white/blue | GND |
   | 6 | valve + | +12 V |
   | 7 | valve − | relay NO |
