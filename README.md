@@ -124,7 +124,7 @@ and the button must come out of its box, so every field wire ends in a clamp tha
   (Adafruit 3423).
 - **Button box:** 3D printed in PLA, 85 × 85 × 45 mm deep, 6 mm corner radius. The plate sits in a lip; four corner
   bosses take M3 heat-set inserts; two M4 holes in the back for the wall; the Cat5 enters through a side sleeve with a
-  zip-tie anchor. Model: [`hardware/air_valve_box.scad`](hardware/air_valve_box.scad) (three planned, one per garage location).
+  zip-tie anchor. Model: [`hardware/air_valve_box.scad`](hardware/air_valve_box.scad).
 - **Front plate:** Front Panel Express, 80.5 × 80.5 × 2.5 mm, natural anodized aluminum, 3.75 mm corner radius,
   22 mm button hole at the center, four Ø3.4 mm plain holes (no countersink) for M3 pan-head screws, 6.25 mm in from
   each edge (68 mm square). Engraved "Compressed Air" above and "Valve Control" below the button, each centered.
