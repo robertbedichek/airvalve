@@ -140,8 +140,9 @@ and the button must come out of its box, so every field wire ends in a clamp tha
   back holes near the corners so the rail can be populated before the box goes on the wall; three bottom ports (AC,
   12 V to the valve, Cat5). Model: [`hardware/controller_box.scad`](hardware/controller_box.scad); lid outline
   `hardware/lid_plexiglass_v3.dxf`/`.svg`.
-- **Proto-board carrier (draft):** [`hardware/proto_carrier.scad`](hardware/proto_carrier.scad) clips onto the DIN rail and holds
-  the small proto board on edge in two grooves, with a zip tie over its top edge. Renders in `hardware/renders/`.
+- **Proto-board carrier (v2, installed 2026-12-31):** [`hardware/proto_carrier.scad`](hardware/proto_carrier.scad) clips onto the
+  DIN rail and holds the small proto board on edge by its 25.5 mm sides in two grooves, with a zip tie over its top edge.
+  Renders in `hardware/renders/`. PLA, about 40 min.
 
 ## Firmware (`airvalve_esp32/`)
 
@@ -178,6 +179,5 @@ It uses the same FQBN and partition layout as recirc (16 MB flash, two 3 MB OTA 
 
 ## Not done yet
 
-- Mount the small proto board (the controller-side resistors, Q1 and C2) to the case or the DIN rail; on the bench it hangs on its wires.
 - Telemetry to bedichek.org and pulling firmware updates from it, the way recirc does.
 - An optional flow or pressure switch to confirm the valve really opened.
