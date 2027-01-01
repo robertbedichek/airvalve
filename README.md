@@ -28,11 +28,7 @@ The relay contact sets the light color (no GPIO involved), so it is right even i
 
 The board needs **5 V only** at its screw terminals.
 
-**Bench build (as tested 2026-12):** 12 VDC supply, then 4 × 1N4007 in series (anode toward 12 V; about 3 V drop and
-reverse-polarity protection), then an AMS1117-5.0 module into the Waveshare 5 V / GND terminals. Without the diodes
-the LDO ran warm. TVS diodes and bulk caps are left out on the bench.
-
-**Final build, all on DIN rail in the controller box** (parts on hand 2026-12; PS2 = DDR-15G-5 from the 12 V):
+**All on DIN rail in the controller box** (parts on hand 2026-12; PS2 = DDR-15G-5 from the 12 V):
 
 | Part | Does |
 |---|---|
