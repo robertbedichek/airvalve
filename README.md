@@ -53,21 +53,19 @@ ground when the relay is on.
 | Point | Goes to |
 |---|---|
 | COM | 12 V return (PS1 −V) |
-| NO | valve − wire; green LED cathode (via Cat5); 4.7 kΩ pull-up to +12 V; 33 kΩ to the 2N3904 base (47 kΩ also works) |
+| NO | valve − wire; green LED cathode (via Cat5); 4.7 kΩ pull-up to +12 V; 33 kΩ to the 2N3904 base |
 | Valve + wire | +12 V |
 | 2N3904 | emitter to ground, collector to the red LED cathode (via Cat5) |
 
 - **Relay on (valve open):** NO is at ground, so the green LED lights and the transistor is off, so red is dark.
 - **Relay off (valve closed):** the pull-up holds NO near 12 V, so green is dark and the transistor turns red on.
-- **Why 4.7 k / 47 k:** with 10 k / 10 k the base current dragged NO down to 8.8 V and green glowed dimly. With
-  4.7 k / 47 k NO sits at about 11 V and green is fully off (checked on the bench). The final build uses 33 k
-  (what was on hand): NO sits near 10.6 V, still well below what lights green, and Q1 gets more base drive.
+- **4.7 k / 33 k:** NO sits near 10.6 V when the relay is off, so green stays fully dark.
 - With the valve connected it also pulls NO up toward 12 V when the relay is off. Not yet tested with the valve, which is
   installed on the compressor.
 
 **Button input (in the controller box, at the board):**
 - IO2 on the 4-pin header. Header leads: black GND, red 3V3, **orange IO2**, yellow IO1 (unused).
-- **2.2 kΩ from IO2 to 3V3** (4.7 kΩ on the bench), **220 Ω in series from the cable (R3)** and **68 nF from IO2 to GND** (anything 47-100 nF works); the internal pull-up alone is too weak for 60 ft.
+- **2.2 kΩ from IO2 to 3V3**, **220 Ω in series from the cable (R3)** and **68 nF from IO2 to GND**; the internal pull-up alone is too weak for 60 ft.
 - **220 Ω in series** between the Cat5 blue wire and IO2, to limit current from spikes picked up on the long run.
 - The button's other contact goes to GND. The firmware accepts a press held at least 0.15 s.
 - A press while the valve is open closes it.
