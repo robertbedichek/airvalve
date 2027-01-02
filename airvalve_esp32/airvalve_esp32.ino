@@ -3,18 +3,22 @@
 // Board: Waveshare ESP32-S3-Relay-1CH (ESP32-S3R8, 2.4 GHz Wi-Fi, one 10 A relay), the same board as recirc.
 // The valve is a U.S. Solid 2-wire auto-return motorized ball valve, 12 VDC: open while powered, closes when
 // power is removed.  It gates air from the CAT-20040DCAD compressor into the garage distribution line.
-// The onboard relay switches +12 V to the valve (COM from the 12 V supply, NO to the valve's + wire).
+// The valve's + wire is on +12 V; the onboard relay switches its - wire to the 12 V return (COM on the return,
+// NO to the valve's - wire).
 //
 // What it does:
 //   A press of the lighted button opens the valve; another press closes it.  An open valve closes by itself
 //   after auto_off_min minutes (60 by default).  It always starts closed (after a reboot or a power failure).
-//   The button's LED ring is wired across the valve terminals, so it is lit exactly when the valve is powered.
+//   The button's bi-colour LED ring is set by the relay contact, not by a GPIO: green while the valve is powered,
+//   red while the relay is at rest (a 2N3904 on the NO node drives the red), dark with no 12 V.
 //
 // Hardware:
 //   IO47  relay (high = closed = valve powered = air on)
-//   IO2   button to GND (via ~60 ft of Cat5), 4.7k external pull-up to 3V3 and 100 nF to GND at the board
+//   IO2   button to board GND (via ~60 ft of Cat5): 2.2k pull-up to 3V3, 68 nF to GND and a 220 ohm series
+//         resistor at the board; a press reads about 0.3 V
 //
-// Network:
+// Network: Wi-Fi, one or two networks compiled in by avctl; with two it scans and joins whichever it sees,
+// and scans again after 3 minutes without a connection.
 //   http://airvalve/status   JSON state          http://airvalve/log   recent output
 //   POST /cmd    (X-Token) a console command    POST /update (X-Token) load firmware from the LAN
 //
